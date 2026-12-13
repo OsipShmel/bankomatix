@@ -176,5 +176,27 @@ TEST_F(JournalStoreTest, DetectsInvalidOrMissingInitialData) {
     EXPECT_EQ(std::get<LoadError>(store.load()), LoadError::MissingInitialState);
 }
 
+TEST_F(JournalStoreTest, ReportsIoErrorWhenADataPathIsADirectory) {
+    const JournalStateStore store{initial_, journal_};
+    ASSERT_TRUE(fs::create_directory(journal_));
+    EXPECT_EQ(std::get<LoadError>(store.load()), LoadError::IoError);
+
+    ASSERT_TRUE(fs::remove(initial_));
+    ASSERT_TRUE(fs::create_directory(initial_));
+    EXPECT_FALSE(store.initialize());
+    EXPECT_TRUE(fs::is_directory(initial_));
+}
+
+TEST_F(JournalStoreTest, RejectsMalformedAndDuplicateAccountRows) {
+    const JournalStateStore store{initial_, journal_};
+    for (const char* row : {"ACCOUNT 1002 4321", "ACCOUNT abc 1234 0", "ACCOUNT 1002 12a4 0",
+                            "ACCOUNT 1002 123 0", "ACCOUNT 1002 1234 50x", "ACCOUNT 1002 1234 -1",
+                            "ACCOUNT 1001 1111 100", "ACCOUNT 1002 1234 0 extra"}) {
+        SCOPED_TRACE(row);
+        ASSERT_TRUE(writeText(initial_, std::string{"ATM_INITIAL 1\nACCOUNT 1001 0123 5000\n"} + row + "\nEND\n"));
+        EXPECT_EQ(std::get<LoadError>(store.load()), LoadError::InvalidFormat);
+    }
+}
+
 } // namespace
 } // namespace bankomatix

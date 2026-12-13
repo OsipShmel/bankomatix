@@ -24,6 +24,7 @@ struct CashGroup {
     Quantity coins;
 };
 
+// Calculates the denominations to be dispensed.
 // Binary groups represent every usable count with logarithmically many choices.
 std::vector<CashGroup> splitStock(Money amount, const CashBreakdown& available) {
     std::vector<CashGroup> groups;

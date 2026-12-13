@@ -10,6 +10,9 @@ namespace bankomatix {
 using Money = std::int64_t;
 using Quantity = std::int64_t;
 
+// Perhaps, I should have done this not like this. But i couldn't be bothered,
+// and for task like this, this is not really necessary imho
+// (valute denomination changes really rarely :)) )
 enum class Denomination {
     Rub1 = 1,
     Rub2 = 2,

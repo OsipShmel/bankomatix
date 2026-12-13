@@ -17,6 +17,9 @@ namespace fs = std::filesystem;
 
 constexpr std::string_view initialHeader = "ATM_INITIAL 1";
 constexpr std::string_view journalHeader = "ATM_OPERATIONS 1";
+// initial atm-data:
+//  ACCOUNT: card-number, password, cash
+//  CASH: banknote denominations, count
 constexpr char defaultInitial[] = R"(ATM_INITIAL 1
 ACCOUNT 1001 0123 5000
 ACCOUNT 1002 4321 2000
@@ -29,7 +32,10 @@ CASH 500 1
 END
 )";
 
-enum class ReadFailure { Missing, Io };
+enum class ReadFailure {
+    Missing,
+    IO
+};
 using TextResult = std::variant<std::string, ReadFailure>;
 
 struct LoadedJournal {
@@ -40,15 +46,15 @@ struct LoadedJournal {
 TextResult readText(const fs::path& path) {
     std::error_code error;
     const fs::file_status status = fs::status(path, error);
-    if (error == std::errc::no_such_file_or_directory || (!error && !fs::exists(status))) {
+    if (status.type() == fs::file_type::not_found) {
         return ReadFailure::Missing;
     }
     if (error || !fs::is_regular_file(status)) {
-        return ReadFailure::Io;
+        return ReadFailure::IO;
     }
     std::ifstream input(path, std::ios::binary);
     if (!input) {
-        return ReadFailure::Io;
+        return ReadFailure::IO;
     }
     std::string contents;
     char buffer[4096];
@@ -57,7 +63,7 @@ TextResult readText(const fs::path& path) {
     }
     contents.append(buffer, static_cast<std::size_t>(input.gcount()));
     if (input.bad() || !input.eof()) {
-        return ReadFailure::Io;
+        return ReadFailure::IO;
     }
     return contents;
 }
@@ -118,9 +124,16 @@ bool parseInitial(const std::string& text, AtmState& state) {
             AccountId id;
             Account account;
             std::string balanceText;
-            if (!(row >> id >> account.pin >> balanceText) || !isDigits(id) || account.pin.size() != 4 ||
-                !isDigits(account.pin) || !parseNumber(balanceText, account.balance) || account.balance < 0 ||
-                !state.accounts.emplace(std::move(id), std::move(account)).second) {
+            if (!(row >> id >> account.pin >> balanceText)) {
+                return false;
+            }
+            if (!isDigits(id) || account.pin.size() != 4 || !isDigits(account.pin)) {
+                return false;
+            }
+            if (!parseNumber(balanceText, account.balance) || account.balance < 0) {
+                return false;
+            }
+            if (!state.accounts.emplace(std::move(id), std::move(account)).second) {
                 return false;
             }
         } else if (kind == "CASH") {
@@ -200,7 +213,7 @@ std::variant<LoadedJournal, LoadError> readJournal(const fs::path& initialPath, 
 
     TextResult journal = readText(journalPath);
     if (const ReadFailure* failure = std::get_if<ReadFailure>(&journal)) {
-        if (*failure == ReadFailure::Io) {
+        if (*failure == ReadFailure::IO) {
             return LoadError::IoError;
         }
         loaded.text = std::string(journalHeader) + '\n';
@@ -237,8 +250,11 @@ JournalStateStore::JournalStateStore(std::filesystem::path initialPath, std::fil
 bool JournalStateStore::initialize(const fs::path& previousInitialPath) const {
     const TextResult current = readText(initialPath_);
     const ReadFailure* failure = std::get_if<ReadFailure>(&current);
-    if (failure == nullptr || *failure == ReadFailure::Io) {
-        return failure == nullptr;
+    if (failure == nullptr) {
+        return true;
+    }
+    if (*failure == ReadFailure::IO) {
+        return false;
     }
 
     if (!previousInitialPath.empty()) {
@@ -247,7 +263,7 @@ bool JournalStateStore::initialize(const fs::path& previousInitialPath) const {
             AtmState state;
             return parseInitial(*text, state) && replaceFileAtomically(initialPath_, *text);
         }
-        if (std::get<ReadFailure>(previous) == ReadFailure::Io) {
+        if (std::get<ReadFailure>(previous) == ReadFailure::IO) {
             return false;
         }
     }
