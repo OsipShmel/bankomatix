@@ -32,19 +32,6 @@ cmake -E chdir build-debug ctest -C Debug --output-on-failure
 
 Флаг `-DBUILD_TESTING=OFF` отключает GoogleTest. Флаг `-DBUILD_ATM_UI=OFF` позволяет собрать библиотеки и их тесты без Qt.
 
-## Документация по коду
-
-Workflow `Publish Doxygen documentation` обновляет сайт после каждого пуша в `main`. Для первой публикации в настройках репозитория откройте **Settings → Pages** и выберите **GitHub Actions** в поле **Source**.
-
-Установите Doxygen и убедитесь, что `doxygen` доступен через `PATH`. На macOS его можно установить командой `brew install doxygen`.
-
-```sh
-cmake -S . -B build-docs -DBUILD_DOCS=ON -DBUILD_ATM_UI=OFF -DBUILD_TESTING=OFF
-cmake --build build-docs --target docs
-```
-
-Откройте `build-docs/docs/html/index.html`. В документации есть список классов, сигнатуры методов и ссылки на исходники.
-
 ## Данные при первом запуске
 
 Приложение само создаёт `atm-initial.txt` в папке данных пользователя, если файла там ещё нет. По умолчанию оно берёт встроенные карты с ПИНами, начальные балансы и запас наличных. При обновлении со старой сборки оно переносит начальные данные из `atm-initial.txt` рядом с исполняемым файлом, если там есть копия.
