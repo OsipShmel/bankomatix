@@ -12,7 +12,7 @@ class QVBoxLayout;
 
 namespace bankomatix {
 
-// Owns the current screen and session. The service executes all account commands.
+/// Owns the current screen and session. The service executes all account commands.
 class AtmWindow final : public QWidget {
 public:
     AtmWindow(AtmService& service, const IStateStore& store);

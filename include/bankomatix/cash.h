@@ -34,7 +34,7 @@ bool isValidOperationAmount(Money amount);
 std::optional<Denomination> denominationFromValue(Money value);
 std::optional<Money> cashTotal(const CashBreakdown& cash);
 
-// Prefers fewer coins, then fewer pieces, among exact payouts.
+/// Prefers fewer coins, then fewer pieces, among exact payouts.
 std::optional<CashBreakdown> planWithdrawal(Money amount, const CashBreakdown& available);
 
 } // namespace bankomatix

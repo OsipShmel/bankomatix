@@ -23,7 +23,7 @@ using BalanceResult = std::variant<Money, AtmError>;
 using WithdrawalPreview = std::variant<CashBreakdown, AtmError>;
 using OperationResult = std::variant<OperationRecord, AtmError>;
 
-// Executes commands against the latest state. The caller owns the session.
+/// Executes commands against the latest state. The caller owns the session.
 class AtmService {
 public:
     explicit AtmService(IStateStore& store) noexcept;

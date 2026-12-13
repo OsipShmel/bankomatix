@@ -2,6 +2,8 @@
 
 Симулятор банкомата на C++17 с интерфейсом на Qt Widgets. Поддерживает вход по учебной карте, просмотр баланса, снятие и пополнение. Наличные учитываются по номиналам. Успешные операции сохраняются в текстовом журнале.
 
+[Документация по коду на GitHub Pages](https://osipshmel.github.io/bankomatix/)
+
 ## Сборка
 
 Для сборки нужны CMake 3.16 или новее, компилятор с поддержкой C++17 и Qt 6 Widgets. На macOS Qt Widgets входит в пакет Homebrew `qtbase`. Если CMake не находит Qt, передайте путь к установленному комплекту через `-DCMAKE_PREFIX_PATH=...`. CMake ищет установленный GoogleTest. Если пакет отсутствует, при первой настройке он скачает GoogleTest 1.17.0, проверит SHA-256 и соберёт его в каталоге сборки вместе с тестами.
@@ -29,6 +31,19 @@ cmake -E chdir build-debug ctest -C Debug --output-on-failure
 В Windows с генератором Visual Studio первые три команды те же. В PowerShell запустите `.\build-debug\Debug\bankomatix.exe`.
 
 Флаг `-DBUILD_TESTING=OFF` отключает GoogleTest. Флаг `-DBUILD_ATM_UI=OFF` позволяет собрать библиотеки и их тесты без Qt.
+
+## Документация по коду
+
+Workflow `Publish Doxygen documentation` обновляет сайт после каждого пуша в `main`. Для первой публикации в настройках репозитория откройте **Settings → Pages** и выберите **GitHub Actions** в поле **Source**.
+
+Установите Doxygen и убедитесь, что `doxygen` доступен через `PATH`. На macOS его можно установить командой `brew install doxygen`.
+
+```sh
+cmake -S . -B build-docs -DBUILD_DOCS=ON -DBUILD_ATM_UI=OFF -DBUILD_TESTING=OFF
+cmake --build build-docs --target docs
+```
+
+Откройте `build-docs/docs/html/index.html`. В документации есть список классов, сигнатуры методов и ссылки на исходники.
 
 ## Данные при первом запуске
 

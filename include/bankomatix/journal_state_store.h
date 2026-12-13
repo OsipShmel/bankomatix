@@ -7,7 +7,7 @@
 
 namespace bankomatix {
 
-// Replays committed operations over fixed opening balances and stock.
+/// Replays committed operations over fixed opening balances and stock.
 class JournalStateStore final : public IStateStore {
 public:
     JournalStateStore(std::filesystem::path initialPath, std::filesystem::path journalPath) noexcept;
